@@ -1,0 +1,254 @@
+.quarantine-page {}
+
+/* Stat cards */
+.q-stat-cards {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.q-stat-card {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(0,0,0,0.06);
+  border-radius: 12px;
+  padding: 16px 22px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 90px;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+}
+
+.q-stat-card:hover { border-color: rgba(37,99,235,0.2); }
+
+.q-sc-val {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: -0.5px;
+}
+
+.q-sc-label {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+/* Filters */
+.q-filters {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.q-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.q-filter-label {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.q-filter-tag {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #64748b;
+  background: rgba(0,0,0,0.03);
+  border: 1px solid transparent;
+  transition: all 0.15s;
+}
+
+.q-filter-tag:hover { border-color: rgba(0,0,0,0.1); }
+
+.q-filter-tag.active {
+  background: rgba(37,99,235,0.08);
+  color: #2563eb;
+  border-color: rgba(37,99,235,0.2);
+  font-weight: 600;
+}
+
+.q-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.q-batch-count {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.q-batch-btn {
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.1);
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+
+.q-batch-btn:hover { border-color: #2563eb; color: #2563eb; }
+.q-batch-btn.danger:hover { border-color: #ef4444; color: #ef4444; }
+
+/* Empty */
+.q-empty {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.q-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(16,185,129,0.1);
+  color: #10b981;
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.q-empty-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.q-empty-hint {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+/* List */
+.q-list-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
+  margin-bottom: 4px;
+}
+
+.q-check-all {
+  font-size: 13px;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.q-list-count {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-left: auto;
+}
+
+.q-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.q-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  transition: background 0.15s;
+  border: 1px solid transparent;
+}
+
+.q-item:hover { background: rgba(0,0,0,0.01); }
+.q-item.selected { background: rgba(37,99,235,0.03); border-color: rgba(37,99,235,0.08); }
+
+.q-item-check { margin-top: 4px; cursor: pointer; }
+
+.q-item-level {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 6px;
+  min-width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.q-item-cat {
+  font-size: 11px;
+  color: #64748b;
+  background: rgba(0,0,0,0.04);
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.q-item-info { flex: 1; min-width: 0; }
+
+.q-item-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 2px;
+}
+
+.q-item-detail {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.q-item-path {
+  font-size: 11px;
+  color: #94a3b8;
+  font-family: 'SF Mono', monospace;
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.q-item-status {
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.q-item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.q-action-btn {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(0,0,0,0.1);
+  background: #fff;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.q-action-btn:hover { border-color: #2563eb; color: #2563eb; }
+.q-action-btn.danger:hover { border-color: #ef4444; color: #ef4444; }

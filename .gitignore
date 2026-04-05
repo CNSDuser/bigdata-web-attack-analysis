@@ -44,6 +44,19 @@ build/
 *~
 .DS_Store
 
+# 误写入后端的版本号文件（勿提交）
+backend/0.13.2
+backend/1.4.0
+backend/1.4.0python
+backend/1.5.0
+backend/2.0.0
+backend/2.1.0
+backend/2.2.2
+backend/3.9.0
+
+# 大型 CVE 数据集（约数百 MB；若需版本管理请用 Git LFS 或单独网盘）
+MachineLearningCVE/
+
 # Project specific
 backend/data/*.csv
 backend/logs/*.log

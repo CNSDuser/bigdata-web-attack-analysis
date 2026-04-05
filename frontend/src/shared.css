@@ -1,4 +1,4 @@
-/* 全局共享样式 */
+/* 全局共享样式（亮色主题 + 白色毛玻璃卡片） */
 .dash-header {
   display: flex;
   justify-content: space-between;
@@ -9,23 +9,23 @@
 .dash-title {
   font-size: 24px;
   font-weight: 700;
-  color: #111827;
+  color: #1e293b;
   margin-bottom: 4px;
 }
 
 .dash-sub {
   font-size: 14px;
-  color: #9ca3af;
+  color: #94a3b8;
 }
 
 .chart-box {
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 14px;
   padding: 20px 20px 16px;
-  box-shadow: 0 1px 12px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05);
 }
 
 .chart-box.wide {
@@ -35,29 +35,29 @@
 .chart-box-title {
   font-size: 15px;
   font-weight: 600;
-  color: #111827;
+  color: #1e293b;
   margin-bottom: 16px;
 }
 
 .metric-card {
-  background: rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 14px;
   padding: 20px 18px;
-  box-shadow: 0 1px 10px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 1px 10px rgba(0, 0, 0, 0.05);
   transition: all 0.2s;
 }
 
 .metric-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
 .metric-label {
   font-size: 13px;
-  color: #6b7280;
+  color: #64748b;
   margin-bottom: 8px;
   font-weight: 500;
 }
@@ -65,7 +65,7 @@
 .metric-value {
   font-size: 30px;
   font-weight: 800;
-  color: #111827;
+  color: #1e293b;
   letter-spacing: -1px;
   margin-bottom: 6px;
   line-height: 1;
@@ -73,23 +73,24 @@
 
 .metric-hint {
   font-size: 12px;
-  color: #9ca3af;
+  color: #94a3b8;
 }
 
 .btn-outline {
   padding: 8px 18px;
-  background: white;
-  border: 1px solid #d1d5db;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 8px;
   font-size: 14px;
-  color: #374151;
+  color: #475569;
   cursor: pointer;
   font-weight: 500;
   transition: all 0.15s;
 }
 
 .btn-outline:hover:not(:disabled) {
-  border-color: #374151;
+  border-color: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.05);
 }
 
 .btn-outline:disabled {
@@ -99,11 +100,11 @@
 
 .refresh-btn {
   padding: 8px 18px;
-  background: white;
-  border: 1px solid #d1d5db;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.1);
   border-radius: 8px;
   font-size: 14px;
-  color: #374151;
+  color: #475569;
   cursor: pointer;
   transition: all 0.15s;
   font-weight: 500;
@@ -117,4 +118,90 @@
 .refresh-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* 页头操作区、高级面板表单 */
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.page-toolbar .model-select--narrow {
+  min-width: 140px;
+}
+
+.form-field-label {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.form-field-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #475569;
+  cursor: pointer;
+  padding-bottom: 4px;
+}
+
+.input-compact {
+  width: 120px;
+}
+
+.input-compact--sm {
+  width: 88px;
+}
+
+.input-compact--wide {
+  width: 200px;
+}
+
+/* Ant Design Collapse — 与 chart-box 一致的毛玻璃卡片 */
+.page-glass-collapse.ant-collapse {
+  background: transparent;
+  border: none;
+}
+
+.page-glass-collapse.ant-collapse > .ant-collapse-item {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 0;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.05);
+}
+
+.page-glass-collapse > .ant-collapse-item > .ant-collapse-header {
+  padding: 14px 18px !important;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  align-items: center;
+}
+
+.page-glass-collapse .ant-collapse-expand-icon {
+  color: #64748b;
+}
+
+.page-glass-collapse .ant-collapse-content {
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.page-glass-collapse .ant-collapse-content-box {
+  padding: 16px 18px 18px !important;
 }

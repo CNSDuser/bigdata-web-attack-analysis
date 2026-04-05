@@ -1,58 +1,51 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { uploadAPI, alertAPI } from '../services/api';
 import './Home.css';
 
-const features = [
-  {
-    icon: '01',
-    title: '日志解析',
-    desc: '自动解析 Web 访问日志，提取 IP、URL、参数等关键字段，支持多种日志格式。',
-  },
-  {
-    icon: '02',
-    title: '智能检测',
-    desc: '基于 XGBoost 与 Random Forest 双模型，准确识别 SQL 注入、XSS、扫描等攻击行为。',
-  },
-  {
-    icon: '03',
-    title: '风险评估',
-    desc: '多维度风险评分体系，实时评估攻击威胁等级，自动标记高危 IP 并生成处置建议。',
-  },
-  {
-    icon: '04',
-    title: '态势感知',
-    desc: '攻击趋势、来源分布、时间模式全方位可视化，构建完整的安全态势感知视图。',
-  },
+const quickLinks = [
+  { no: '01', title: '安全体检', desc: '一键检查系统安全状态，文件/进程/网络全方位巡检', path: '/checkup' },
+  { no: '02', title: '风险扫描', desc: '快速/全盘/自定义扫描，恶意文件与勒索行为检测', path: '/scan' },
+  { no: '03', title: '态势总览', desc: '安全评分、攻击趋势、高危来源与实时告警一览', path: '/dashboard' },
+  { no: '04', title: '威胁检测', desc: '上传日志或使用示例数据，运行 AI 模型进行攻击检测', path: '/detection' },
+  { no: '05', title: '多维分析', desc: '时间/IP/URL 多维度关联分析与 IP 画像', path: '/analysis' },
+  { no: '06', title: '安全报告', desc: '综合安全评分、高危 IP 列表、处置建议与导出', path: '/reports' },
 ];
 
-const stats = [
-  { value: '96%', label: 'XGBoost 准确率' },
-  { value: '94%', label: 'Random Forest 准确率' },
-  { value: '4种', label: '攻击类型识别' },
-  { value: '10+', label: '特征维度提取' },
-];
+const riskColors = { critical: '#ef4444', high: '#f97316', medium: '#f59e0b', low: '#10b981' };
+const riskLabels = { critical: '严重', high: '高危', medium: '中危', low: '低危' };
 
 const Home = () => {
   const navigate = useNavigate();
+  const [tasks, setTasks] = useState([]);
+  const [alertCounts, setAlertCounts] = useState({ total: 0, unread: 0, by_level: {} });
+
+  useEffect(() => {
+    uploadAPI.getTasks().then(res => {
+      if (res?.data) setTasks(res.data.slice(0, 5));
+    }).catch(() => {});
+    alertAPI.getCounts().then(res => {
+      if (res?.data) setAlertCounts(res.data);
+    }).catch(() => {});
+  }, []);
+
+  const handleDeleteTask = async (e, taskId) => {
+    e.stopPropagation();
+    try {
+      await uploadAPI.deleteTask(taskId);
+      setTasks(prev => prev.filter(t => t.id !== taskId));
+    } catch { /* ignore */ }
+  };
 
   return (
     <div className="home-page">
-      {/* Hero */}
       <section className="hero">
-        <div className="hero-badge">基于大数据 · 机器学习驱动</div>
         <h1 className="hero-title">
-          {/* 行1：静态底色文字（始终可见） */}
           <span className="title-line">
-            <span className="title-static">
-              <span className="title-en">Web</span>攻击行为分析
-            </span>
-            {/* 行1：扫光层，background-clip:text，严格裁剪在字形内 */}
-            <span className="title-shimmer" aria-hidden="true">
-              <span className="title-en">Web</span>攻击行为分析
-            </span>
+            <span className="title-static"><span className="title-en">Web</span>攻击行为分析</span>
+            <span className="title-shimmer" aria-hidden="true"><span className="title-en">Web</span>攻击行为分析</span>
           </span>
           <br />
-          {/* 行2 */}
           <span className="title-line">
             <span className="title-static">安全态势感知系统</span>
             <span className="title-shimmer" aria-hidden="true">安全态势感知系统</span>
@@ -62,81 +55,83 @@ const Home = () => {
           利用大数据分析与机器学习技术，对 Web 日志进行深度解析，<br />
           实时检测 SQL 注入、XSS、扫描攻击等威胁，构建全面的安全防护体系。
         </p>
-        <div className="hero-actions">
-          <button className="btn-primary" onClick={() => navigate('/dashboard')}>
-            进入控制台 →
-          </button>
-          <button className="btn-secondary" onClick={() => navigate('/detection')}>
-            开始检测
-          </button>
-        </div>
       </section>
 
-      {/* Stats */}
-      <section className="stats-row">
-        {stats.map((s, i) => (
-          <div key={i} className="stat-item">
-            <div className="stat-value">{s.value}</div>
-            <div className="stat-label">{s.label}</div>
+      <div className="quick-grid">
+        {quickLinks.map((item, i) => (
+          <div key={i} className="quick-card" onClick={() => navigate(item.path)}>
+            <span className="quick-no">{item.no}</span>
+            <h3 className="quick-title">{item.title}</h3>
+            <p className="quick-desc">{item.desc}</p>
+            <span className="quick-arrow">→</span>
           </div>
         ))}
-      </section>
+      </div>
 
-      {/* Features */}
-      <section className="features-section">
-        <div className="section-header">
-          <h2 className="section-title">核心功能</h2>
-          <p className="section-sub">覆盖从数据采集到可视化展示的完整安全分析流程</p>
-        </div>
-        <div className="features-grid">
-          {features.map((f, i) => (
-            <div key={i} className="feature-card">
-              <div className="feature-icon">{f.icon}</div>
-              <h3 className="feature-title">{f.title}</h3>
-              <p className="feature-desc">{f.desc}</p>
+      {/* 最近任务 + 告警概览 */}
+      <div className="home-bottom-grid">
+        <div className="home-panel">
+          <div className="panel-header">
+            <h3 className="panel-title">最近分析任务</h3>
+            <span className="panel-link" onClick={() => navigate('/detection')}>查看全部 →</span>
+          </div>
+          {tasks.length === 0 ? (
+            <div className="panel-empty">暂无分析任务，前往攻击检测页面上传日志开始分析</div>
+          ) : (
+            <div className="task-list">
+              {tasks.map(task => (
+                <div key={task.id} className="task-row">
+                  <div className="task-info">
+                    <div className="task-name">{task.name}</div>
+                    <div className="task-meta">
+                      <span>{task.source}</span>
+                      <span>{task.model_type}</span>
+                      <span>{new Date(task.created_at).toLocaleString('zh-CN')}</span>
+                    </div>
+                  </div>
+                  <div className="task-stats">
+                    <span className="task-samples">{task.total_samples} 条</span>
+                    <span className="task-attacks" style={{ color: '#ef4444' }}>{task.attack_count} 攻击</span>
+                    <span className="task-risk" style={{
+                      background: (riskColors[task.risk_level] || '#10b981') + '15',
+                      color: riskColors[task.risk_level] || '#10b981'
+                    }}>
+                      {riskLabels[task.risk_level] || '低危'}
+                    </span>
+                    <button className="task-delete" onClick={(e) => handleDeleteTask(e, task.id)} title="删除">×</button>
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
-      </section>
 
-      {/* Attack types */}
-      <section className="attacks-section">
-        <div className="section-header">
-          <h2 className="section-title">支持的攻击类型检测</h2>
-          <p className="section-sub">覆盖主流 Web 攻击场景</p>
-        </div>
-        <div className="attacks-grid">
-          <div className="attack-card sql">
-            <div className="attack-label">SQL 注入</div>
-            <div className="attack-risk high">高危</div>
-            <p>检测 UNION、SELECT、DROP 等恶意 SQL 语句注入行为</p>
+        <div className="home-panel">
+          <div className="panel-header">
+            <h3 className="panel-title">告警概览</h3>
+            <span className="panel-link" onClick={() => navigate('/alerts')}>查看全部 →</span>
           </div>
-          <div className="attack-card xss">
-            <div className="attack-label">XSS 攻击</div>
-            <div className="attack-risk medium">中危</div>
-            <p>识别 &lt;script&gt;、onerror、javascript: 等跨站脚本攻击特征</p>
-          </div>
-          <div className="attack-card scan">
-            <div className="attack-label">扫描攻击</div>
-            <div className="attack-risk low">低危</div>
-            <p>发现对 /admin、/.env、/phpMyAdmin 等敏感路径的扫描行为</p>
-          </div>
-          <div className="attack-card normal">
-            <div className="attack-label">正常请求</div>
-            <div className="attack-risk safe">正常</div>
-            <p>准确区分正常访问流量，降低误报率，保障业务连续性</p>
+          <div className="alert-overview">
+            <div className="alert-stat-big">
+              <div className="alert-stat-num">{alertCounts.unread}</div>
+              <div className="alert-stat-label">未读告警</div>
+            </div>
+            <div className="alert-stat-big">
+              <div className="alert-stat-num">{alertCounts.total}</div>
+              <div className="alert-stat-label">总告警数</div>
+            </div>
+            <div className="alert-levels">
+              {['critical', 'high', 'medium', 'low'].map(level => (
+                <div key={level} className="alert-level-row">
+                  <span className="alert-level-dot" style={{ background: riskColors[level] }} />
+                  <span className="alert-level-name">{riskLabels[level]}</span>
+                  <span className="alert-level-count">{alertCounts.by_level?.[level] || 0}</span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </section>
-
-      {/* CTA */}
-      <section className="cta-section">
-        <h2>立即开始安全分析</h2>
-        <p>系统已内置示例数据，点击进入控制台即可体验完整功能</p>
-        <button className="btn-primary large" onClick={() => navigate('/dashboard')}>
-          进入控制台 →
-        </button>
-      </section>
+      </div>
     </div>
   );
 };

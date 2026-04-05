@@ -1,17 +1,17 @@
 from flask import Blueprint, jsonify, request
 import pandas as pd
 from datetime import datetime
-import sys
-import os
 
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-
+from config import APACHE_LABELED_MAX_TRAIN_ROWS
 from modules.data_processor import DataProcessor
 from modules.attack_detector import AttackDetector
 from modules.risk_assessor import RiskAssessor
 from modules.situation_analyzer import SituationAnalyzer
+from services.training import train_register_and_persist
+from services.inference import ensure_detector_loaded
 
 dashboard_bp = Blueprint('dashboard', __name__)
+DASHBOARD_FEATURE_COUNT = 10
 
 processor = DataProcessor()
 detector = AttackDetector()
@@ -22,7 +22,7 @@ situation_analyzer = SituationAnalyzer()
 def get_overview():
     """获取仪表盘概览数据"""
     try:
-        df = processor.generate_sample_logs(1000)
+        df = processor.load_labeled_or_synthetic(1000, random_state=42)
         
         total_requests = len(df)
         attack_count = len(df[df['label'] != 0])
@@ -54,14 +54,14 @@ def get_overview():
 def get_realtime_stats():
     """获取实时统计数据"""
     try:
-        df = processor.generate_sample_logs(100)
+        df = processor.load_labeled_or_synthetic(100, random_state=43)
         
         features = processor.extract_features(df)
         
         try:
-            detector.load_model(model_type='xgboost')
+            ensure_detector_loaded(detector, 'xgboost')
             predictions, _ = detector.predict(features, 'xgboost')
-        except:
+        except Exception:
             predictions = df['label'].values
         
         df['predicted_type'] = predictions
@@ -92,15 +92,15 @@ def get_realtime_stats():
 def get_complete_analysis():
     """获取完整分析数据"""
     try:
-        df = processor.generate_sample_logs(1000)
+        df = processor.load_labeled_or_synthetic(1000, random_state=44)
         
         features = processor.extract_features(df)
         
         try:
-            detector.load_model(model_type='xgboost')
+            ensure_detector_loaded(detector, 'xgboost')
             predictions, probabilities = detector.predict(features, 'xgboost')
             df['predicted_type'] = predictions
-        except:
+        except Exception:
             df['predicted_type'] = df['label']
         
         df['attack_type'] = df['predicted_type']
@@ -141,23 +141,49 @@ def get_complete_analysis():
 
 @dashboard_bp.route('/init-system', methods=['POST'])
 def init_system():
-    """初始化系统"""
+    """初始化系统（与检测/模型训练一致的数据管线：分层抽样、物化 Parquet 等）"""
     try:
-        df = processor.generate_sample_logs(1000)
-        
-        features = processor.extract_features(df)
-        labels = df['label']
-        
-        result = detector.train_classification_model(features, labels, 'xgboost')
-        
-        detector.save_model()
-        
+        body = request.get_json() or {}
+        sampling = body.get('sampling')
+        uc = body.get('use_chunked')
+        use_chunked = bool(uc) if uc is not None else None
+        pm = body.get('prefer_materialized')
+        prefer_materialized = bool(pm) if pm is not None else True
+        rs = int(body.get('random_state', 42))
+        try:
+            df = processor.load_apache_labeled_dataframe(
+                max_rows=APACHE_LABELED_MAX_TRAIN_ROWS,
+                random_state=rs,
+                sampling=sampling,
+                use_chunked=use_chunked,
+                prefer_materialized=prefer_materialized,
+            )
+            ds_name = 'ApacheAccessLabeled'
+            pipeline = processor.get_last_apache_pipeline_info()
+        except FileNotFoundError:
+            df = processor.generate_sample_logs(5000)
+            ds_name = 'synthetic'
+            pipeline = {'source': 'synthetic', 'train_rows': len(df)}
+
+        result, model_id, version, duration_ms = train_register_and_persist(
+            detector,
+            processor,
+            df,
+            'xgboost',
+            feature_count=DASHBOARD_FEATURE_COUNT,
+            dataset_name=ds_name,
+        )
+
         return jsonify({
             'status': 'success',
             'message': '系统初始化完成',
             'data': {
                 'model_accuracy': result['accuracy'],
-                'training_samples': len(df)
+                'training_samples': len(df),
+                'model_id': model_id,
+                'version': version,
+                'duration_ms': duration_ms,
+                'pipeline': pipeline,
             }
         })
     except Exception as e:

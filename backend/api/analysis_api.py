@@ -1,9 +1,5 @@
 from flask import Blueprint, jsonify, request
 import pandas as pd
-import sys
-import os
-
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
 from modules.risk_assessor import RiskAssessor
 from modules.situation_analyzer import SituationAnalyzer

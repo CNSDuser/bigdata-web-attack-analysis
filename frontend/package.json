@@ -8,13 +8,21 @@
     "axios": "1.6.2",
     "echarts": "5.4.3",
     "echarts-for-react": "3.0.2",
+    "ogl": "^1.0.11",
+    "postprocessing": "^6.39.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "react-router-dom": "6.20.1",
     "react-scripts": "5.0.1",
+    "three": "^0.172.0",
     "web-vitals": "3.5.0"
   },
+  "devDependencies": {
+    "http-proxy-middleware": "^2.0.6"
+  },
   "scripts": {
+    "prestart": "node scripts/clear-webpack-cache.js",
+    "prebuild": "node scripts/clear-webpack-cache.js",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
